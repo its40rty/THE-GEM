@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gem Clicker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #2a2a2a;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: #3a3a3a;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: normal;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .header-buttons button {
+            background: white;
+            color: black;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .header-buttons button:hover {
+            background: #e0e0e0;
+        }
+
+        .main-container {
+            display: flex;
+            height: calc(100vh - 80px);
+        }
+
+        .left-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .gem-counter {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .gem-counter h2 {
+            font-size: 18px;
+            color: #999;
+            margin-bottom: 10px;
+            font-weight: normal;
+        }
+
+        .gem-counter .count {
+            font-size: 48px;
+            color: #b968e6;
+            font-weight: bold;
+        }
+
+        #gem {
+            width: 250px;
+            height: 250px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            margin-bottom: 60px;
+        }
+
+        #gem:hover {
+            transform: scale(1.05);
+        }
+
+        #gem:active {
+            transform: scale(0.95);
+        }
+
+        #gem img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .stats-box {
+            background: #3a3a3a;
+            border: 2px solid #555;
+            border-radius: 10px;
+            padding: 30px 60px;
+            display: flex;
+            gap: 60px;
+            font-size: 18px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #b968e6;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .right-section {
+            width: 450px;
+            background: #3a3a3a;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tabs {
+            display: flex;
+            background: #2a2a2a;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            transition: background 0.2s;
+        }
+
+        .tab:nth-child(1) {
+            background: #0040ff;
+        }
+
+        .tab:nth-child(2) {
+            background: #8b00ff;
+        }
+
+        .tab:nth-child(3) {
+            background: #ff0000;
+        }
+
+        .tab:hover {
+            opacity: 0.8;
+        }
+
+        .tab.active {
+            opacity: 1;
+        }
+
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .upgrade-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .upgrade {
+            background: #2a2a2a;
+            border: 2px solid #555;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upgrade:hover {
+            border-color: #777;
+            transform: translateX(5px);
+        }
+
+        .upgrade.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .upgrade.disabled:hover {
+            transform: none;
+            border-color: #555;
+        }
+
+        .upgrade-icon {
+            font-size: 40px;
+            width: 50px;
+            text-align: center;
+        }
+
+        .upgrade-icon img {
+            width: 35px;
+            height: 35px;
+            object-fit: contain;
+        }
+
+        .upgrade-info {
+            flex: 1;
+        }
+
+        .upgrade-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .upgrade-cost {
+            color: #b968e6;
+            font-size: 16px;
+        }
+
+        .upgrade-cost::before {
+            content: '💎 ';
+        }
+
+        .upgrade-description {
+            color: #888;
+            font-size: 13px;
+            margin-top: 3px;
+            display: none;
+        }
+
+        .upgrade:hover .upgrade-description {
+            display: block;
+        }
+
+        .upgrade-level {
+            color: #999;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #2a2a2a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Relic: <span id="relic-count">0</span></h1>
+        <div class="header-buttons">
+            <button onclick="saveGame()">Save</button>
+            <button onclick="loadGame()">Load</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="left-section">
+            <div class="gem-counter">
+                <h2>Gems</h2>
+                <div class="count" id="gems">0</div>
+            </div>
+
+            <div id="gem">
+                <img src="./Gem.png" alt="Gem">
+            </div>
+
+            <div class="stats-box">
+                <div class="stat-item">
+                    <div class="stat-label">GPC:</div>
+                    <div class="stat-value" id="gpc">1</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">GPS:</div>
+                    <div class="stat-value" id="gps">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-section">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('upgrades')">Upgrades</button>
+                <button class="tab" onclick="switchTab('forge')">Forge</button>
+                <button class="tab" onclick="switchTab('artifacts')">Artifacts</button>
+            </div>
+
+            <div class="tab-content" id="upgrades-content">
+                <div class="upgrade-list">
+                    <div class="upgrade" onclick="buyUpgrade('polish')">
+                        <div class="upgrade-icon"><img src="polish.png" alt="polish"></div>
+                        <div class="upgrade-info">
+                            <div class="upgrade-name">polish</div>
+                            <div class="upgrade-cost" id="polish-cost">10</div>
+                            <div class="upgrade-description">+1 Gems Per Click</div>
+                        </div>
+                        <div class="upgrade-level">Level <span id="polish-level">0</span></div>
+                    </div>
+
+                    <div class="upgrade" onclick="buyUpgrade('shine')">
+                        <div class="upgrade-icon">🌟</div>
+                        <div class="upgrade-info">
+                            <div class="upgrade-name">shine</div>
+                            <div class="upgrade-cost" id="shine-cost">60</div>
+                            <div class="upgrade-description">+1 Gems Per Second</div>
+                        </div>
+                        <div class="upgrade-level">Level <span id="shine-level">0</span></div>
+                    </div>
+
+                    <div class="upgrade" onclick="buyUpgrade('enhance')">
+                        <div class="upgrade-icon">⚒️</div>
+                        <div class="upgrade-info">
+                            <div class="upgrade-name">enhance</div>
+                            <div class="upgrade-cost" id="enhance-cost">480</div>
+                            <div class="upgrade-description">+5 Gems Per Second</div>
+                        </div>
+                        <div class="upgrade-level">Level <span id="enhance-level">0</span></div>
+                    </div>
+
+                    <div class="upgrade" onclick="buyUpgrade('enchant')">
+                        <div class="upgrade-icon">📚</div>
+                        <div class="upgrade-info">
+                            <div class="upgrade-name">enchant</div>
+                            <div class="upgrade-cost" id="enchant-cost">4240</div>
+                            <div class="upgrade-description">+20 Gems Per Second</div>
+                        </div>
+                        <div class="upgrade-level">Level <span id="enchant-level">0</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="forge-content" style="display: none;">
+                <div class="upgrade-list">
+                    <div class="upgrade" onclick="buyForge('clickMultiplier')">
+                        <div class="upgrade-icon">🔨</div>
+                        <div class="upgrade-info">
+                            <div class="upgrade-name">Click Forge</div>
+                            <div class="upgrade-cost" id="clickMultiplier-cost">50000</div>
+                            <div class="upgrade-description">x1.2 Gems Per Click</div>
+                        </div>
+                        <div class="upgrade-level">Level <span id="clickMultiplier-level">0</span></div>
+                    </div>
+
+                    <div class="upgrade" onclick="buyForge('productionMultiplier')">
+                        <div class="upgrade-icon">⚙️</div>
+                        <div class="upgrade-info">
+                            <div class="upgrade-name">Production Forge</div>
+                            <div class="upgrade-cost" id="productionMultiplier-cost">250000</div>
+                            <div class="upgrade-description">x1.2 Gems Per Second</div>
+                        </div>
+                        <div class="upgrade-level">Level <span id="productionMultiplier-level">0</span></div>
+                    </div>
+
+                    <div class="upgrade" onclick="buyForge('masterForge')">
+                        <div class="upgrade-icon">⭐</div>
+                        <div class="upgrade-info">
+                            <div class="upgrade-name">Master Forge</div>
+                            <div class="upgrade-cost" id="masterForge-cost">1000000</div>
+                            <div class="upgrade-description">x1.5 GPC & GPS</div>
+                        </div>
+                        <div class="upgrade-level">Level <span id="masterForge-level">0</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="artifacts-content" style="display: none;">
+                <p style="text-align: center; color: #999; margin-top: 40px;">Artifacts coming soon...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let gems = 0;
+        let gpc = 1; // Gems per click
+        let gps = 0; // Gems per second
+        let relics = 0;
+
+        // Click rate limiting
+        let clickCount = 0;
+        let clickResetInterval;
+
+        const upgrades = {
+            polish: { level: 0, cost: 10, production: 0, clickBonus: 1, costMultiplier: 1.15 },
+            shine: { level: 0, cost: 60, production: 1, clickBonus: 0, costMultiplier: 1.15 },
+            enhance: { level: 0, cost: 480, production: 5, clickBonus: 0, costMultiplier: 1.15 },
+            enchant: { level: 0, cost: 4240, production: 20, clickBonus: 0, costMultiplier: 1.15 }
+        };
+
+        const forgeUpgrades = {
+            clickMultiplier: { level: 0, cost: 50000, multiplier: 1.2, type: 'click', costMultiplier: 1.75 },
+            productionMultiplier: { level: 0, cost: 250000, multiplier: 1.2, type: 'production', costMultiplier: 1.75 },
+            masterForge: { level: 0, cost: 1000000, multiplier: 1.5, type: 'both', costMultiplier: 1.75 }
+        };
+
+        const gemEl = document.getElementById('gem');
+        const gemsEl = document.getElementById('gems');
+        const gpcEl = document.getElementById('gpc');
+        const gpsEl = document.getElementById('gps');
+        const relicEl = document.getElementById('relic-count');
+
+        // Reset click counter every second
+        setInterval(() => {
+            clickCount = 0;
+        }, 1000);
+
+        gemEl.addEventListener('click', () => {
+            if (clickCount < 25) {
+                gems += gpc;
+                clickCount++;
+                updateDisplay();
+            }
+        });
+
+        function buyUpgrade(type) {
+            const upgrade = upgrades[type];
+            if (gems >= upgrade.cost) {
+                gems -= upgrade.cost;
+                upgrade.level++;
+                upgrade.cost = Math.ceil(upgrade.cost * upgrade.costMultiplier);
+                calculateStats();
+                updateDisplay();
+            }
+        }
+
+        function buyForge(type) {
+            const forge = forgeUpgrades[type];
+            if (gems >= forge.cost) {
+                gems -= forge.cost;
+                forge.level++;
+                forge.cost = Math.ceil(forge.cost * forge.costMultiplier);
+                calculateStats();
+                updateDisplay();
+            }
+        }
+
+        function calculateStats() {
+            gps = 0;
+            gpc = 1;
+            
+            // Calculate base stats from upgrades
+            for (let type in upgrades) {
+                const upgrade = upgrades[type];
+                gps += upgrade.level * upgrade.production;
+                gpc += upgrade.level * upgrade.clickBonus;
+            }
+
+            // Apply forge multipliers
+            let clickMult = 1;
+            let prodMult = 1;
+
+            for (let type in forgeUpgrades) {
+                const forge = forgeUpgrades[type];
+                if (forge.level > 0) {
+                    const totalMult = Math.pow(forge.multiplier, forge.level);
+                    if (forge.type === 'click') {
+                        clickMult *= totalMult;
+                    } else if (forge.type === 'production') {
+                        prodMult *= totalMult;
+                    } else if (forge.type === 'both') {
+                        clickMult *= totalMult;
+                        prodMult *= totalMult;
+                    }
+                }
+            }
+
+            gpc = Math.floor(gpc * clickMult);
+            gps = Math.floor(gps * prodMult);
+        }
+
+        function updateDisplay() {
+            gemsEl.textContent = Math.floor(gems);
+            gpcEl.textContent = gpc;
+            gpsEl.textContent = gps;
+            relicEl.textContent = relics;
+
+            // Update upgrades
+            for (let type in upgrades) {
+                const upgrade = upgrades[type];
+                document.getElementById(`${type}-level`).textContent = upgrade.level;
+                document.getElementById(`${type}-cost`).textContent = upgrade.cost;
+                
+                const upgradeEl = document.querySelector(`.upgrade[onclick="buyUpgrade('${type}')"]`);
+                if (gems >= upgrade.cost) {
+                    upgradeEl.classList.remove('disabled');
+                } else {
+                    upgradeEl.classList.add('disabled');
+                }
+            }
+
+            // Update forge upgrades
+            for (let type in forgeUpgrades) {
+                const forge = forgeUpgrades[type];
+                document.getElementById(`${type}-level`).textContent = forge.level;
+                document.getElementById(`${type}-cost`).textContent = forge.cost;
+                
+                const forgeEl = document.querySelector(`.upgrade[onclick="buyForge('${type}')"]`);
+                if (gems >= forge.cost) {
+                    forgeEl.classList.remove('disabled');
+                } else {
+                    forgeEl.classList.add('disabled');
+                }
+            }
+        }
+
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.getElementById('upgrades-content').style.display = 'none';
+            document.getElementById('forge-content').style.display = 'none';
+            document.getElementById('artifacts-content').style.display = 'none';
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(`${tabName}-content`).style.display = 'block';
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        function saveGame() {
+            const saveData = {
+                gems: gems,
+                relics: relics,
+                upgrades: upgrades,
+                forgeUpgrades: forgeUpgrades
+            };
+            localStorage.setItem('gemClickerSave', JSON.stringify(saveData));
+            alert('Game saved!');
+        }
+
+        function loadGame() {
+            const saveData = localStorage.getItem('gemClickerSave');
+            if (saveData) {
+                const data = JSON.parse(saveData);
+                gems = data.gems;
+                relics = data.relics;
+                Object.assign(upgrades, data.upgrades);
+                if (data.forgeUpgrades) {
+                    Object.assign(forgeUpgrades, data.forgeUpgrades);
+                }
+                calculateStats();
+                updateDisplay();
+                alert('Game loaded!');
+            } else {
+                alert('No save data found!');
+            }
+        }
+
+        setInterval(() => {
+            gems += gps / 10;
+            updateDisplay();
+        }, 100);
+
+        updateDisplay();
+    </script>
+</body>
+</html>
